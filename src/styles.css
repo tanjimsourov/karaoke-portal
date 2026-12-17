@@ -1,0 +1,162 @@
+@import 'primeicons/primeicons.css';
+@import 'tailwindcss';
+@plugin 'tailwindcss-primeui';
+
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lato Regular'), local('Lato');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: local('Lato Bold');
+}
+
+:root { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { min-height: 100%; width: 100%; max-width: 100%; overflow-x: clip; }
+/* Keep short and long song lists from shifting the viewport width. */
+html:has(app-karaoke) { scrollbar-gutter: stable; }
+body { margin: 0; background: #030711; color: #f8fafc; font-family: Lato, Arial, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), a { cursor: pointer; }
+a { color: inherit; }
+
+.karaoke-shell,
+.karaoke-song-dialog {
+  --k-text: #f5f7ff;
+  --k-muted: #b9c6e2;
+  --k-cyan: #5ee7ff;
+  --k-pink: #f645de;
+  --k-border: #34416f99;
+  --k-panel: linear-gradient(145deg, #08162eea 0%, #050d24f2 60%, #110b2bea 100%);
+  --k-primary-gradient: linear-gradient(105deg, #00d5ff 0%, #254fff 30%, #8b1dff 65%, #ed00df 100%);
+  --k-title-gradient: linear-gradient(100deg, #ffffff 0%, #d3eaff 20%, #36e3ff 43%, #ae83ff 70%, #ff42e5 100%);
+  --k-card-shadow: inset 0 1px 0 #ffffff0a, 0 0 14px #5c18a426, 0 12px 30px #00082059;
+}
+.karaoke-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 1760px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: clamp(12px, 1.5vw, 24px);
+  overflow: clip;
+}
+.karaoke-shell .karaoke-select {
+  --p-select-focus-border-color: var(--k-cyan);
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 7px;
+  border: 1px solid #344771;
+  border-radius: 11px;
+  background: #0b1732e6;
+  color: var(--k-text);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+}
+.karaoke-select:not(.p-disabled):hover { border-color: #6d53bc; }
+.karaoke-select:not(.p-disabled).p-focus {
+  border-color: var(--k-cyan);
+  box-shadow: 0 0 0 3px #46cfff1a, 0 0 15px #9657ff26;
+}
+.highlight .karaoke-select { border-color: #925cff; }
+.karaoke-select .p-select-label { font-size: 14px; color: var(--k-text); }
+.karaoke-select .p-select-label.p-placeholder { color: #9eafcc; }
+.karaoke-select .p-select-dropdown,
+.karaoke-select .p-select-clear-icon { color: #b9cee8; }
+/* Select overlays are appended to body, outside the component's inherited theme. */
+.karaoke-select-panel.p-select-overlay {
+  border: 1px solid #46548c;
+  border-radius: 12px;
+  background: #07142bf5;
+  color: #f5f7ff;
+  box-shadow: inset 0 1px 0 #ffffff0a, 0 0 20px #6825c433, 0 18px 40px #00082099;
+}
+.karaoke-select-panel .p-select-option { color: #f5f7ff; border-radius: 8px; }
+.karaoke-select-panel .p-select-option:not(.p-disabled):hover,
+.karaoke-select-panel .p-select-option.p-focus { background: #173259b3; color: #fff; }
+.karaoke-select-panel .p-select-option.p-select-option-selected,
+.karaoke-select-panel .p-select-option.p-select-option-selected.p-focus { background: #2f2585b3; color: #d8f6ff; }
+.karaoke-select-panel .p-select-option-check-icon { color: #83eaff; }
+.karaoke-select-panel .p-select-empty-message { color: #b9c6e2; }
+.karaoke-select-panel .p-inputtext {
+  border: 1px solid #344771;
+  border-radius: 9px;
+  background: #0b1732e6;
+  color: #f5f7ff;
+}
+.karaoke-select-panel .p-inputtext:enabled:focus {
+  border-color: #83eaff;
+  box-shadow: 0 0 0 3px #46cfff1a;
+}
+.karaoke-select-panel .p-inputtext::placeholder { color: #9eafcc; opacity: 1; }
+.karaoke-select-panel .p-inputicon { color: #b9cee8; }
+
+/* Body-mounted dialogs share the Karaoke theme without the page layout rules. */
+.karaoke-song-dialog.p-dialog {
+  max-height: calc(100dvh - 32px);
+  border: 1px solid #46548c;
+  border-radius: 18px;
+  background: var(--k-panel);
+  color: var(--k-text);
+  box-shadow: inset 0 1px 0 #ffffff14, 0 0 28px #6825c440, 0 24px 70px #000820b3;
+}
+.karaoke-song-dialog .p-dialog-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #34477166;
+  background: transparent;
+  color: var(--k-text);
+}
+.karaoke-song-dialog .p-dialog-title {
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.karaoke-song-dialog .p-dialog-content {
+  padding: 0 24px 24px;
+  background: transparent;
+  color: var(--k-text);
+}
+.karaoke-song-dialog .p-dialog-header-actions .p-button {
+  border: 0;
+  background: transparent;
+  color: #b4f4ff;
+  box-shadow: none;
+}
+.karaoke-song-dialog .p-dialog-header-actions .p-button:not(:disabled):hover {
+  background: #1b3b6540;
+  color: #fff;
+}
+.karaoke-song-dialog .p-dialog-header-actions .p-button:focus-visible {
+  outline: 2px solid var(--k-cyan);
+  outline-offset: 2px;
+}
+.karaoke-song-dialog .song-dialog-content {
+  container-type: inline-size;
+  min-width: 0;
+}
+.karaoke-song-dialog-mask {
+  background: #020613b3;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+@media (max-width: 640px) {
+  .karaoke-song-dialog .p-dialog-header { padding: 16px; }
+  .karaoke-song-dialog .p-dialog-content { padding: 0 16px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,104 @@
+<section class="flow-shell" aria-label="Guided karaoke session">
+  <div class="flow-top"><span class="eyebrow"><i class="pi pi-microphone" aria-hidden="true"></i> {{ modeLabel }}</span><span class="demo-tag">UI PREVIEW · NO LIVE CONNECTION</span></div>
+  <nav class="steps" aria-label="Session progress">
+    @for (step of flow.steps; track step; let i = $index) {
+      <span class="step" [class.current]="step === flow.step" [class.complete]="i < flow.steps.indexOf(flow.step)" [attr.aria-current]="step === flow.step ? 'step' : null"><b>{{ i + 1 }}</b> {{ step === 'catalog' ? (flow.mode === 'video' ? 'Music video' : 'Song') : labels[step] }}</span>
+    }
+  </nav>
+  @if (flow.step === 'theme') {
+    <div class="heading"><h1 tabindex="-1">Step 1 · Choose your LED background</h1><p>Choose the approved background before selecting a song. The selected background stays with your MP3 karaoke session.</p></div>
+    <div class="theme-grid">
+      @for (theme of themes; track theme.id) {
+        <button type="button" class="choice theme-choice" [class.chosen]="flow.themeId === theme.id" [attr.aria-pressed]="flow.themeId === theme.id" (click)="flow.chooseTheme(theme.id)">
+          <span class="theme-art" [style.background]="theme.background"><i class="pi pi-sparkles" aria-hidden="true"></i></span>
+          <span class="choice-title">{{ theme.name }} @if (flow.themeId === theme.id) { <i class="pi pi-check-circle" aria-hidden="true"></i> }</span><small>{{ theme.description }} · {{ themeFormat.width }} × {{ themeFormat.height }} · {{ themeFormat.fps }} fps (mock)</small>
+        </button>
+      }
+    </div>
+  } @else if (flow.step === 'catalog') {
+    <div class="heading"><h1 tabindex="-1">{{ flow.mode === 'mp3' ? 'Step 2 · Select your karaoke song' : 'Step 1 · Select your music video' }}</h1><p>{{ flow.mode === 'mp3' ? 'Choose a song after the LED background. You can also build an up-next queue.' : 'Choose a video demo track. The original video needs no background theme.' }}</p></div>
+    @if (flow.theme; as theme) { <div class="theme-reminder"><span [style.background]="theme.background"></span><div><small>Selected background</small><strong>{{ theme.name }}</strong></div></div> }
+    <div class="catalog-tools">
+      <label for="flow-search">Search title or artist<input id="flow-search" type="search" placeholder="Search songs, artists..." [ngModel]="flow.query" (ngModelChange)="flow.setQuery($event)" autocomplete="off" /></label>
+      <label for="flow-category">Category<select id="flow-category" [ngModel]="flow.category" (ngModelChange)="flow.setCategory($event)">@for (category of categories; track category.id) { <option [value]="category.id">{{ category.label }}</option> }</select></label>
+      <button type="button" class="secondary" (click)="flow.setCategory('all'); flow.setQuery('')">Clear filters</button>
+    </div>
+    <div class="catalog-layout">
+      <div class="results" aria-label="Available songs">
+        <div class="subhead"><h2>Catalog</h2><small>{{ flow.visibleSongs.length }} results</small></div>
+        @for (track of flow.visibleSongs; track track.id) {
+          <div class="track" [class.chosen]="flow.trackId === track.id">
+            <img [src]="track.artworkUrl || fallback" alt="" loading="lazy" />
+            <div class="track-copy"><strong>{{ track.title }}</strong><small>{{ track.artist }} · {{ track.mediaKind === 'audio' ? 'MP3' : 'Video' }} · {{ categoryLabels(track.categoryIds) || 'Demo' }}</small></div>
+            <div class="track-actions"><button class="mini" type="button" [attr.aria-pressed]="flow.trackId === track.id" [attr.aria-label]="'Select ' + track.title" (click)="flow.selectTrack(track.id)">{{ flow.trackId === track.id ? 'Selected ✓' : 'Select' }}</button><button class="mini" type="button" [disabled]="flow.trackId === track.id || flow.queue.includes(track.id)" [attr.aria-label]="'Add ' + track.title + ' to queue'" (click)="flow.addToQueue(track.id)"><i class="pi pi-plus" aria-hidden="true"></i> Queue</button></div>
+          </div>
+        } @empty { <div class="empty"><i class="pi pi-search" aria-hidden="true"></i><strong>No matching demo tracks</strong><p>Try a different search or clear filters to see all available {{ modeLabel }} tracks.</p></div> }
+      </div>
+      <aside class="queue-panel" aria-label="Selected song and queue"><h2>Selected song</h2>
+        @if (flow.track; as track) { <strong>{{ track.title }}</strong><small>{{ track.artist }}</small> } @else { <p>Select a track to continue.</p> }
+        <div class="subhead queue-heading"><h2>Up next</h2><small>{{ flow.queue.length }}</small></div>
+        @for (track of flow.queuedSongs; track track.id; let i = $index) {
+          <div class="queued"><span>{{ i + 1 }}. {{ track.title }}</span><div class="queue-actions"><button type="button" class="mini" [disabled]="i === 0" [attr.aria-label]="'Move ' + track.title + ' up'" (click)="flow.moveQueue(i,-1)">↑</button><button type="button" class="mini" [disabled]="i === flow.queue.length - 1" [attr.aria-label]="'Move ' + track.title + ' down'" (click)="flow.moveQueue(i,1)">↓</button><button type="button" class="mini" [attr.aria-label]="'Remove ' + track.title + ' from queue'" (click)="flow.removeQueue(i)">×</button></div></div>
+        } @empty { <p>Nothing queued yet.</p> }
+      </aside>
+    </div>
+  } @else if (flow.step === 'outputs') {
+    <div class="heading"><h1 tabindex="-1">Step {{ flow.mode === 'mp3' ? '3' : '2' }} · Choose the LED destination</h1><p>Select one authorized room pair. The large LED and singer monitor always stay together.</p></div>
+    <div class="output-grid">
+      @for (output of flow.authorizedOutputs; track output.id) {
+        <button class="choice output-choice" type="button" [class.chosen]="flow.outputId === output.id" [attr.aria-pressed]="flow.outputId === output.id" (click)="flow.chooseOutput(output.id)">
+          <span class="display-icon"><i class="pi pi-desktop" aria-hidden="true"></i><i class="pi pi-tablet" aria-hidden="true"></i></span>
+          <span class="choice-title">{{ output.name }} @if (flow.outputId === output.id) {<i class="pi pi-check-circle" aria-hidden="true"></i>}</span><small>{{ output.led }} + {{ output.singer }}</small><small>{{ output.width }} × {{ output.height }} · {{ output.fps }} fps (mock)</small><small class="status-dot">{{ flow.booking.offlineOutputIds?.includes(output.id) ? '○ Unavailable (simulation)' : '● Ready (simulation)' }}</small>
+        </button>
+      }
+    </div>
+    <p class="notice">Only destinations assigned to {{ flow.booking.id }} are listed. This is a simulated booking; no physical connection is verified. @if (flow.output && !flow.outputOnline) { <strong> This pair is unavailable. Go Back or ask staff.</strong> } @if (flow.output && !flow.compatibleOutput) { <strong> Theme format is incompatible with this pair.</strong> }</p>
+  } @else if (flow.step === 'review') {
+    <div class="heading"><h1 tabindex="-1">Step {{ flow.mode === 'mp3' ? '4' : '3' }} · Confirm before playback</h1><p>Review the background, song, authorized LED destination, and optional recording consent before starting.</p></div>
+    <div class="review-grid"><dl class="summary"><dt>Content type</dt><dd>{{ modeLabel }}</dd><dt>Song / video</dt><dd>{{ flow.track?.title }}</dd><dt>Artist</dt><dd>{{ flow.track?.artist }}</dd>@if (flow.mode === 'mp3') { <dt>Background</dt><dd>{{ flow.theme?.name }}</dd> } @else { <dt>Original picture</dt><dd>Unmodified synthetic video</dd> }<dt>Room</dt><dd>{{ flow.output?.name }}</dd><dt>Large LED</dt><dd>{{ flow.output?.led }}</dd><dt>Singer monitor</dt><dd>{{ flow.output?.singer }}</dd><dt>Queue</dt><dd>{{ flow.queue.length }} up next</dd></dl>
+      <section class="record-box"><h2><i class="pi pi-video" aria-hidden="true"></i> Record my performance</h2><p>Opt in only if all participants agree. This is a local UI simulation, not actual camera or microphone recording.</p>
+        <label class="checkline"><input type="checkbox" [disabled]="!flow.recordingEntitled || flow.preparation === 'loading'" [ngModel]="flow.recording" (ngModelChange)="flow.requestRecording($event)" /><span><strong>Request recording</strong><small>Demo recording metadata only</small></span></label>
+        @if (flow.recording) { <label class="checkline"><input type="checkbox" [disabled]="flow.preparation === 'loading'" [ngModel]="flow.consent" (ngModelChange)="flow.setConsent($event)" /><span>I confirm the required recording permissions and participant consent.</span></label> @if (!flow.consent) { <p class="warning" role="status">Confirm consent to enable Start Karaoke.</p> } }
+      </section>
+    </div>
+    @if (!flow.recordingEntitled) { <p class="notice">Recording is not included in this demo booking.</p> }
+    @if (flow.preparation === 'loading') { <p class="notice" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Preparing media and checking the demo screen pair…</p> }
+    @if (flow.preparation === 'error') { <p class="notice warning" role="alert">Preparation failed. Nothing has started. Retry Start Karaoke or go Back.</p> }
+    <p class="notice">Local simulation only. Real media rights, room authorization, playback and recording entitlement require the backend.</p>
+  } @else if (flow.step === 'play') {
+    <div class="heading playing-heading"><div><h1 tabindex="-1">Now singing · {{ flow.track?.title }}</h1><p>{{ flow.track?.artist }} · {{ flow.output?.name }} · {{ modeLabel }}</p></div><span class="playing-status" [class.is-playing]="flow.playing">{{ flow.playing ? '● Playing (demo)' : 'Ⅱ Paused' }}</span></div>
+    <div class="screens">
+      <section class="screen"><h2><i class="pi pi-desktop" aria-hidden="true"></i> {{ flow.output?.led }}</h2><small>Audience display</small>
+        @if (flow.mode === 'video') {
+          <div class="video-label">Original synthetic video · embedded lyrics · silent</div>
+          @for (id of [flow.trackId]; track id) {
+            <video #audienceVideo class="original-video" [src]="videoSource" muted playsinline preload="auto" (loadeddata)="syncVideo(true)" (error)="onVideoError()" aria-label="Original synthetic music video with embedded lyrics"></video>
+          }
+        } @else {
+          <div class="picture mp3-picture" [style.background-image]="flow.theme?.background" [style.background-position]="(flow.elapsed * 3) + '% 50%'">
+            <div class="lyrics">@for (cue of flow.visibleCues; track cue.start) { <p [class.active-line]="flow.elapsed >= cue.start && flow.elapsed < cue.end" [style.--cue-progress]="cueProgress(cue) + '%'">{{ cue.text }}</p> }</div>
+          </div>
+        }
+      </section>
+      <section class="screen singer"><h2><i class="pi pi-tablet" aria-hidden="true"></i> {{ flow.output?.singer }}</h2><small>Singer display</small>
+        <div class="picture singer-picture">
+          <div class="lyrics">@for (cue of flow.visibleCues; track cue.start) { <p [class.active-line]="flow.elapsed >= cue.start && flow.elapsed < cue.end" [style.--cue-progress]="cueProgress(cue) + '%'">{{ cue.text }}</p> }</div>
+        </div>
+      </section>
+    </div>
+    <div class="notice sync-note"><i class="pi pi-sync" aria-hidden="true"></i> Shared playback clock · {{ flow.mode === 'mp3' ? 'transparent timed lyric layer over the theme; silent audio simulation' : 'unmodified local synthetic video and synchronized singer cues' }}. No physical hardware or capture.</div>
+    @if (videoError) { <p class="notice warning" role="alert">Local video could not play. Both displays are paused. <button type="button" class="secondary" (click)="retryVideo()">Retry video</button></p> }
+    <div class="player-controls"><label for="flow-seek" class="range-label"><span>Playback position</span><span>{{ format(flow.elapsed) }} / {{ format(flow.duration) }}</span></label><input id="flow-seek" type="range" min="0" [max]="flow.duration - 1" [ngModel]="position" (ngModelChange)="seek(+$event)" />
+      <div class="control-row"><button type="button" class="primary" [disabled]="videoError" (click)="toggle()"><i [class]="flow.playing ? 'pi pi-pause' : 'pi pi-play'" aria-hidden="true"></i> {{ flow.playing ? 'Pause' : 'Resume' }}</button><button type="button" class="secondary" [disabled]="!flow.queue.length" (click)="nextSong()"><i class="pi pi-step-forward" aria-hidden="true"></i> Next song ({{ flow.queue.length }})</button><button type="button" class="stop" (click)="stop()"><i class="pi pi-stop" aria-hidden="true"></i> Stop & return home</button></div>
+      <label for="flow-volume" class="range-label"><span><i class="pi pi-volume-up" aria-hidden="true"></i> Volume (simulated)</span><span>{{ flow.volume }}%</span></label><input id="flow-volume" type="range" min="0" max="100" [ngModel]="flow.volume" (ngModelChange)="flow.setVolume(+$event)" />
+      <p class="record-status" [class.recording-on]="flow.recording && flow.consent">{{ flow.recording && flow.consent ? '● Recording requested — demo metadata only' : 'Recording off' }}</p>
+      @if (flow.queuedSongs.length) {<p class="up-next">Up next: {{ flow.queuedSongs[0].title }}</p>}
+    </div>
+  }
+  @if (flow.step !== 'play') {
+    <div class="flow-actions"><button type="button" class="secondary" (click)="back()"><i class="pi pi-arrow-left" aria-hidden="true"></i> Back</button>
+      @if (flow.step === 'review') {<button type="button" class="primary" [disabled]="!flow.canStart || flow.preparation === 'loading'" (click)="start()">{{ flow.preparation === 'error' ? 'Retry Start Karaoke' : flow.preparation === 'loading' ? 'Preparing…' : 'Start Karaoke' }} <i class="pi pi-play" aria-hidden="true"></i></button>}
+      @else {<button type="button" class="primary" [disabled]="!flow.canContinue" (click)="next()">{{ nextLabel }} <i class="pi pi-arrow-right" aria-hidden="true"></i></button>}
+    </div>
+  }
+</section>

@@ -1,0 +1,300 @@
+<!-- Keep the viewport backdrop outside the size-contained content frame. -->
+<img
+  class="karaoke-backdrop"
+  [src]="assets.hero"
+  alt=""
+  fetchpriority="high"
+  (error)="imageFailed($event)"
+/>
+<div class="karaoke-shell">
+<section class="karaoke-page" aria-label="Karaoke music browser">
+  <app-karaoke-header
+    [branding]="branding"
+    [navigation]="navigation"
+    [showNavigation]="page() !== 'flow'"
+    [activeNavigation]="activeNavigation()"
+    (navigationSelected)="navigate($event.nav, $event.opener)"
+    (signOutRequested)="signOut()"
+  />
+
+  <div class="karaoke-body">
+    <h1 class="sr-only">Karaoke music browser</h1>
+
+    @if (page() === 'flow') {
+      <app-karaoke-flow [flow]="flow" (returnHome)="returnDashboard()" (performanceStarted)="onPerformanceStarted($event)" />
+    } @else if (page() === 'recordings') {
+      <section class="feature-panel recordings" aria-labelledby="recordings-title">
+        <div class="panel-heading"><div><h2 id="recordings-title"><i class="pi pi-video" aria-hidden="true"></i> My Recordings</h2><p>Demo performances from this page session. No audio or video is captured.</p></div><button type="button" class="secondary-button" (click)="returnDashboard()"><i class="pi pi-arrow-left" aria-hidden="true"></i> Back</button></div>
+        @for (record of flow.records; track record.id) {
+          <div class="record-row"><i class="pi pi-film record-icon" aria-hidden="true"></i><div class="record-copy"><strong>{{ record.title }}</strong><span>{{ record.artist }} · {{ record.room }} · {{ record.duration }}s · {{ record.recordedAt | date:'medium' }}</span><small>Consent confirmed · Metadata only</small></div><div class="record-actions"><button type="button" class="secondary-button" (click)="reviewRecord(record)">Review</button><button type="button" class="secondary-button" (click)="downloadRecording(record)">Download details</button><button type="button" class="secondary-button" (click)="deleteRecording(record)">Delete</button></div></div>
+        } @empty { <div class="empty-state"><i class="pi pi-video" aria-hidden="true"></i><h3>No demo recordings yet</h3><p>Start a performance with recording requested and consent confirmed, then stop it to create a demo entry.</p></div> }
+        @if (reviewingRecord(); as record) {
+          <div class="record-review"><div class="panel-heading"><h2>Performance details</h2><button type="button" class="icon-button" aria-label="Close recording details" (click)="reviewingRecord.set(null)">×</button></div><p>{{ record.title }} · {{ record.artist }}</p><p>{{ record.room }} · {{ record.duration }} seconds · {{ record.recordedAt | date:'medium' }}</p><p>Consent: confirmed. Media file: not available in this UI preview.</p></div>
+        }
+      </section>
+    } @else {
+    <div class="booking-banner" role="status"><span><i class="pi pi-desktop" aria-hidden="true"></i> {{ flow.booking.id }} · {{ flow.authorizedOutputs[0]?.name }} · Local demo booking</span>@if (flow.signageRestored) { <strong>Signage restored (simulation)</strong> }</div>
+    <div class="search-row">
+      <button type="button" class="secondary-button recordings-link" (click)="openRecordings()"><i class="pi pi-video" aria-hidden="true"></i> My Recordings ({{ flow.records.length }})</button>
+      <form class="search-form" role="search" (ngSubmit)="applySearch()">
+        <label for="karaoke-search" class="sr-only"
+          >Search for songs, artists or supplied lyrics</label
+        >
+        <button class="search-icon" type="submit" aria-label="Search songs">
+          <i class="pi pi-search" aria-hidden="true"></i>
+        </button>
+        <input
+          pInputText
+          #searchInput
+          id="karaoke-search"
+          name="karaokeQuery"
+          type="search"
+          autocomplete="off"
+          placeholder="Search songs, artists..."
+          [ngModel]="query()"
+          (ngModelChange)="updateSearch($event)"
+        />
+        @if (query() || appliedQuery()) {
+          <button class="clear-search" type="button" aria-label="Clear search" (click)="clearSearch()">
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+      </form>
+    </div>
+
+    <div class="discovery-tools" aria-label="Discovery tools">
+      @for (item of searchModes; track item.id) { <button type="button" class="secondary-button" [attr.aria-pressed]="searchMode() === item.id" (click)="setSearchMode(item.id)"><i [class]="item.icon" aria-hidden="true"></i> {{ item.label }} search</button> }
+      <button type="button" class="secondary-button" (click)="openFilters('advanced')"><i class="pi pi-sliders-h" aria-hidden="true"></i> Advanced filters</button>
+      <button type="button" class="secondary-button" [attr.aria-pressed]="filters().mediaKind === 'video'" (click)="showVideos()">Videos only</button>
+    </div>
+    <nav class="categories" aria-label="Song categories">
+      @for (item of categories; track item.id) {
+        <button
+          type="button"
+          class="category-tile"
+          [class.selected]="category() === item.id"
+          [attr.aria-pressed]="category() === item.id"
+          (click)="selectCategory(item.id)"
+        >
+          <span class="category-art" aria-hidden="true">
+            <img [src]="item.artworkUrl || assets.fallback" alt="" (error)="imageFailed($event)" />
+          </span>
+          <span class="category-label">{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <section class="content-modes" aria-label="Choose karaoke content">
+      <div class="mode-intro"><h2>Choose content</h2><p>Select your karaoke experience</p></div>
+      <button type="button" class="mode-card mode-mp3" (click)="openFlow('mp3')"><i class="pi pi-microphone" aria-hidden="true"></i><span><strong>MP3 Karaoke</strong><small>Choose a theme, then a song</small></span><i class="pi pi-angle-right" aria-hidden="true"></i></button>
+      <button type="button" class="mode-card" (click)="openFlow('video')"><i class="pi pi-video" aria-hidden="true"></i><span><strong>Music Videos</strong><small>Original video, no theme</small></span><i class="pi pi-angle-right" aria-hidden="true"></i></button>
+      <label class="mode-record"><input id="record-preference" type="checkbox" [ngModel]="flow.recording" [disabled]="!flow.recordingEntitled" (ngModelChange)="flow.setRecordingPreference($event)" /><span>Record my performance<br/><small>{{ flow.recordingEntitled ? 'Optional · consent at review' : 'Not included in this demo booking' }}</small></span></label>
+    </section>
+    @if (panel() === 'filters') {
+      <section
+        #featurePanel
+        id="karaoke-feature-panel"
+        class="feature-panel"
+        tabindex="-1"
+        aria-labelledby="karaoke-panel-title"
+      >
+        <div class="panel-heading">
+          <div>
+            <h2 id="karaoke-panel-title">{{ browseTitle() }}</h2>
+            <p>Filters combine with your category and search. Unspecified metadata is not guessed.</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Close Karaoke panel" (click)="closePanel()">
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <form (ngSubmit)="applyFilters()">
+          <div class="filter-grid">
+            @for (field of metadataFields; track field.id) {
+              <label [attr.for]="'karaoke-' + field.id" [class.highlight]="browseField() === field.id"
+                >{{ field.label }}
+                <p-select
+                  [inputId]="'karaoke-' + field.id"
+                  [name]="'karaoke-' + field.id"
+                  [ariaLabel]="'Filter by ' + field.label.toLowerCase()"
+                  [options]="metadataOptions()[field.id]"
+                  [disabled]="!metadataOptions()[field.id].length"
+                  [ngModel]="draftFilters()[field.id]"
+                  (ngModelChange)="updateDraft(field.id, $event ?? '')"
+                  [placeholder]="metadataOptions()[field.id].length ? 'All ' + field.label.toLowerCase() + 's' : 'Not supplied'"
+                  [showClear]="true"
+                  [filter]="true"
+                  appendTo="body"
+                  styleClass="karaoke-select"
+                  panelStyleClass="karaoke-select-panel"
+                />
+              </label>
+            }
+            <label for="karaoke-tempo" [class.highlight]="browseField() === 'tempo'"
+              >Tempo
+              <p-select
+                inputId="karaoke-tempo"
+                name="karaoke-tempo"
+                ariaLabel="Filter by tempo"
+                [options]="tempoOptions"
+                optionLabel="label"
+                optionValue="value"
+                [disabled]="!hasTempo()"
+                [ngModel]="draftFilters().tempo"
+                (ngModelChange)="updateDraft('tempo', $event ?? '')"
+                [placeholder]="hasTempo() ? 'All tempos' : 'Not supplied'"
+                [showClear]="true"
+                appendTo="body"
+                styleClass="karaoke-select"
+                panelStyleClass="karaoke-select-panel"
+              />
+            </label>
+            <label for="karaoke-media"
+              >Media type
+              <p-select
+                inputId="karaoke-media"
+                name="karaoke-media"
+                ariaLabel="Filter by media type"
+                [options]="mediaOptions"
+                optionLabel="label"
+                optionValue="value"
+                [disabled]="!hasMediaKinds()"
+                [ngModel]="draftFilters().mediaKind"
+                (ngModelChange)="updateDraft('mediaKind', $event ?? '')"
+                [placeholder]="hasMediaKinds() ? 'All media types' : 'Not supplied'"
+                [showClear]="true"
+                appendTo="body"
+                styleClass="karaoke-select"
+                panelStyleClass="karaoke-select-panel"
+              />
+            </label>
+          </div>
+          <div class="panel-actions">
+            <span>Musical metadata is supplied only for the fictional demo tracks.</span
+            ><button pButton type="button" class="secondary-button" (click)="resetFilters()">Reset</button
+            ><button pButton type="submit" class="red-button">Apply Filters</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    @if (view() !== 'home') {
+      @if (searchMode() === 'lyrics') {
+        <p class="context-note" role="status">
+          {{
+            lyricCount()
+              ? 'Lyrics search matches only supplied lyrics. Original lyric snippets are available on ' +
+                lyricCount() +
+                ' fictional demo tracks.'
+              : 'Lyrics are not available in this catalog.'
+          }}
+        </p>
+      }
+    }
+
+    @if (view() === 'playlists') {
+      <div class="playlist-grid">
+        @for (list of catalog.playlists; track list.id) {
+          <button
+            type="button"
+            class="playlist-tile"
+            [class.selected]="selectedPlaylistId() === list.id"
+            [attr.aria-pressed]="selectedPlaylistId() === list.id"
+            (click)="openPlaylist(list.id)"
+          >
+            <i class="pi pi-headphones" aria-hidden="true"></i><strong>{{ list.name }}</strong
+            ><span>{{ list.songIds.length }} songs · {{ list.description }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="song-panels" [class.single-panel]="panels().length === 1">
+      @for (list of panels(); track list.id) {
+        <section class="song-section" [attr.aria-labelledby]="'karaoke-list-' + list.id">
+          <div class="section-heading">
+            <h2 [id]="'karaoke-list-' + list.id">
+              @if (list.kind === 'trending') {
+                <svg viewBox="0 0 24 28" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M13 0c2 7-3 8-1 13 2-1 4-4 4-7 6 5 9 12 5 18-4 6-15 5-19-1-4-6-1-13 3-17-1 4 0 7 2 8C6 8 11 6 13 0Z"
+                  />
+                </svg>
+              } @else {
+                <i
+                  [class]="list.kind === 'new' ? 'pi pi-sparkles' : 'pi pi-headphones'"
+                  aria-hidden="true"
+                ></i>
+              }
+              {{ list.title }}
+            </h2>
+            @if (list.expandable) {
+              <button
+                type="button"
+                class="text-button"
+                [attr.aria-label]="'See all ' + list.title"
+                (click)="showAll(list.id)"
+              >
+                See All<i class="pi pi-angle-right" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+          @if (list.songs.length) {
+            <app-karaoke-song-list
+              [songs]="list.songs"
+              [label]="list.title"
+              (songSelected)="openSong($event)"
+              (singRequested)="beginSong($event)"
+            />
+          } @else {
+            <div class="empty-state" role="status">
+              <i class="pi pi-search" aria-hidden="true"></i>
+              <h3>{{ hasFilters() ? 'No matching songs' : 'Nothing here yet' }}</h3>
+              <p>{{ emptyMessage() }}</p>
+              <button type="button" class="secondary-button" (click)="resetFilters()">
+                Explore all songs
+              </button>
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    }
+  </div>
+</section>
+</div>
+
+<p-dialog
+  header="Content Preview"
+  [visible]="panel() === 'details'"
+  (visibleChange)="onSongDialogVisibilityChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="false"
+  [closeOnEscape]="true"
+  [blockScroll]="true"
+  [style]="{ width: '58rem', maxWidth: 'calc(100vw - 24px)' }"
+  appendTo="body"
+  styleClass="karaoke-song-dialog"
+  maskStyleClass="karaoke-song-dialog-mask"
+  closeAriaLabel="Close content preview"
+>
+  @if (panel() === 'details') {
+    @if (selectedSong(); as song) {
+      <div class="song-dialog-content">
+        <app-karaoke-song-details
+          #songDetails
+          [song]="song"
+          [favorite]="favoriteIds().has(song.id)"
+          (favoriteToggled)="toggleFavorite()"
+          (songPreviewStarted)="recordPreview($event)"
+        />
+        @if (song.mediaKind) { <button type="button" class="red-button" (click)="beginSong(song)"><i class="pi pi-microphone" aria-hidden="true"></i> Sing this demo track</button> }
+        @else { <p class="context-note">This reference title has no supplied media type and is browse-only.</p> }
+      </div>
+    }
+  }
+</p-dialog>

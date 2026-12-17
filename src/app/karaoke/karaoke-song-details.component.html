@@ -1,0 +1,59 @@
+<div class="song-details">
+  <img
+    class="detail-art"
+    [src]="song().artworkUrl || assets.fallback"
+    alt="Abstract song artwork"
+    (error)="imageFailed($event)"
+  />
+  <div class="detail-copy">
+    <h3>{{ song().title }}</h3>
+    <p>{{ song().artist }}</p>
+    @if (metadata().length) { <p class="detail-metadata">{{ metadata().join(' · ') }}</p> }
+    <button type="button" class="favorite-toggle" [attr.aria-pressed]="favorite()" (click)="favoriteToggled.emit()"><i [class]="favorite() ? 'pi pi-heart-fill' : 'pi pi-heart'" aria-hidden="true"></i> {{ favorite() ? 'Remove from favorites' : 'Add to favorites' }}</button>
+  </div>
+  <div class="preview">
+    @if (source(); as url) {
+      @if (song().fictional && song().mediaKind === 'video') { <p class="detail-metadata">Original silent synthetic video preview; not licensed music.</p> }
+      @if (!error()) {
+        @if (song().mediaKind === 'video') {
+          <video
+            #previewPlayer
+            controls
+            preload="none"
+            [src]="url"
+            [attr.aria-label]="'Preview ' + song().title"
+            (playing)="previewStarted()"
+            (error)="previewFailed()"
+          ></video>
+        } @else {
+          <audio
+            #previewPlayer
+            controls
+            preload="none"
+            [src]="url"
+            [attr.aria-label]="'Preview ' + song().title"
+            (playing)="previewStarted()"
+            (error)="previewFailed()"
+          ></audio>
+        }
+      }
+    }
+    @if (syntheticPreview()) {
+      <div class="synthetic-preview" role="group" [attr.aria-label]="'Preview ' + song().title">
+        <i class="pi pi-volume-up" aria-hidden="true"></i>
+        <div><strong>Local demo preview</strong><span>Generated preview tone for this fictional catalogue track.</span></div>
+        <button type="button" class="preview-button" (click)="toggleSyntheticPreview()">
+          <i [class]="syntheticPlaying() ? 'pi pi-stop' : 'pi pi-play'" aria-hidden="true"></i>
+          {{ syntheticPlaying() ? 'Stop preview' : 'Play preview' }}
+        </button>
+      </div>
+    }
+    @if (!source() || error()) {
+      @if (!syntheticPreview()) { <div class="preview-unavailable" role="status">
+        <i class="pi pi-volume-off" aria-hidden="true"></i
+        ><strong>{{ error() || 'Preview unavailable.' }}</strong
+        ><span>No playable preview is supplied for this demo selection.</span>
+      </div> }
+    }
+  </div>
+</div>

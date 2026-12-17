@@ -1,0 +1,34 @@
+<ol [attr.aria-label]="label">
+  @for (song of songs; track song.id; let index = $index) {
+    <li>
+      <span class="rank" aria-hidden="true">{{ index + 1 }}</span>
+      <span class="artwork" aria-hidden="true">
+        <i class="pi pi-headphones"></i>
+        <img
+          [src]="song.artworkUrl || fallbackArtwork"
+          alt=""
+          loading="lazy"
+          (error)="imageFailed($event)"
+        />
+      </span>
+      <button
+        type="button"
+        class="song-copy"
+        (click)="select(song, $event)"
+        [attr.aria-label]="'Song details: ' + song.title + ' by ' + song.artist"
+      >
+        <strong [title]="song.title">{{ song.title }}</strong>
+        <span [title]="song.artist">{{ song.artist }}</span>
+      </button>
+      @if (song.mediaKind) { <button type="button" class="sing" [attr.aria-label]="'Sing ' + song.title" (click)="singRequested.emit(song)"><i class="pi pi-microphone" aria-hidden="true"></i><span>Sing</span></button> }
+      <button
+        type="button"
+        class="play"
+        [attr.aria-label]="'Open preview for ' + song.title"
+        (click)="select(song, $event)"
+      >
+        <i class="pi pi-play" aria-hidden="true"></i>
+      </button>
+    </li>
+  }
+</ol>

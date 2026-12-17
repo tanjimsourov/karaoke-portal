@@ -1,0 +1,47 @@
+<header class="karaoke-header">
+  <div class="logo-bar">
+    <div class="brand">
+      <img [src]="branding.logoUrl" alt="" (error)="imageFailed($event)" />
+      <div>
+        <strong>{{ branding.name }}</strong
+        ><small>{{ branding.subtitle }} · MAXIMUM</small><small class="browser-label">Browser Application</small>
+      </div>
+    </div>
+    <div class="karaoke-identity">
+      <div class="soundwave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <img
+        class="karaoke-logo"
+        src="assets/karaoke/logo_Karaoke.png"
+        alt="Karaoke"
+        width="116"
+        height="116"
+        (error)="imageFailed($event)"
+      />
+      <div class="soundwave soundwave--mirror" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <button
+      pButton
+      type="button"
+      label="Sign Out"
+      icon="pi pi-sign-out"
+      severity="secondary"
+      [text]="true"
+      size="small"
+      class="sign-out-button"
+      (click)="signOutRequested.emit()"
+    ></button>
+  </div>
+  @if (showNavigation) {
+    <nav class="karaoke-nav" aria-label="Guest navigation">
+      @for (item of navigation; track item.id) {
+        <button type="button" [class.active]="item.id === activeNavigation" [attr.aria-current]="item.id === activeNavigation ? 'page' : null" (click)="selectNavigation(item.id, $event)"><i [class]="item.icon" aria-hidden="true"></i>{{ item.label }}</button>
+      }
+    </nav>
+  }
+</header>

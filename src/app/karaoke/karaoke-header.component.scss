@@ -1,0 +1,188 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.karaoke-header {
+  padding: 12px 24px 0;
+  background: transparent;
+}
+.logo-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  min-height: 116px;
+  padding-bottom: 8px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.brand img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px #ff006040);
+}
+.brand img[hidden],
+.karaoke-logo[hidden] {
+  display: none;
+}
+.brand strong {
+  display: block;
+  color: #f5f7ff;
+  font-size: clamp(18px, 1.65cqi, 28px);
+  font-weight: 700;
+  letter-spacing: -.6px;
+  white-space: nowrap;
+}
+.brand small {
+  display: block;
+  margin-top: 6px;
+  color: #d0d9ed;
+  font-size: 8px;
+  letter-spacing: 2.4px;
+}
+.karaoke-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+.karaoke-logo {
+  display: block;
+  width: 116px;
+  height: 116px;
+  padding: 5px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: radial-gradient(circle, #081a3a99, transparent 72%);
+  filter: drop-shadow(0 0 5px #ed00df80) drop-shadow(0 0 14px #00d5ff40);
+}
+.soundwave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 92px;
+  height: 64px;
+}
+.soundwave span {
+  width: 3px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(#f44aff, #6a36ff 48%, #00deff);
+  box-shadow: 0 0 8px #a933ff99;
+}
+.soundwave span:nth-child(2),
+.soundwave span:nth-child(8) { height: 24px; }
+.soundwave span:nth-child(3),
+.soundwave span:nth-child(7) { height: 36px; }
+.soundwave span:nth-child(4),
+.soundwave span:nth-child(6) { height: 50px; }
+.soundwave span:nth-child(5) { height: 64px; }
+.soundwave--mirror { transform: scaleX(-1); }
+.sign-out-button {
+  justify-self: end;
+  border: 0;
+  background: transparent;
+  color: #d7f1ff;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+.sign-out-button:not(:disabled):hover {
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+.sign-out-button:focus-visible {
+  outline: 2px solid var(--k-cyan);
+  outline-offset: 3px;
+}
+.karaoke-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 0 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #393d78 transparent;
+}
+.karaoke-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 10px 17px;
+  border: 1px solid #263967;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #0b1731e6, #050b1de6);
+  color: #e4eaff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.karaoke-nav i { font-size: 17px; }
+.karaoke-nav .active {
+  border-color: #9aedff;
+  background: var(--k-primary-gradient);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff26, 0 0 8px #03cfff99, 0 0 17px #ac00ff66;
+}
+.karaoke-nav button:not(.active):hover {
+  border-color: var(--k-cyan);
+  background: #11274a;
+  box-shadow: 0 0 12px #00d5ff33;
+}
+.karaoke-nav button:focus-visible {
+  outline: 2px solid var(--k-cyan);
+  outline-offset: 3px;
+}
+@container (max-width: 1100px) {
+  .karaoke-nav button { padding-inline: 14px; }
+  .soundwave { display: none; }
+  .brand img { width: 56px; height: 56px; }
+  .brand strong { font-size: 22px; }
+}
+@container (max-width: 760px) {
+  .sign-out-button {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .karaoke-nav { justify-content: flex-start; gap: 8px; padding-top: 10px; }
+  .karaoke-nav button { min-height: 44px; padding: 10px 12px; font-size: 12px; }
+  .karaoke-header { padding: 12px 14px 0; }
+  .logo-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 86px;
+  }
+  .brand { gap: 10px; }
+  .brand img { width: 46px; height: 46px; }
+  .brand strong { font-size: 19px; white-space: normal; line-height: 1.2; }
+  .brand small { font-size: 7px; letter-spacing: 1.5px; }
+  .karaoke-logo { width: 82px; height: 82px; }
+}
+@container (max-width: 420px) {
+  .brand img { width: 40px; height: 40px; }
+  .brand strong { font-size: 16px; }
+  .brand small { font-size: 6px; letter-spacing: 1px; }
+  .karaoke-logo { width: 62px; height: 62px; }
+  .logo-bar { min-height: 70px; }
+}
+
+.browser-label { color: var(--k-cyan) !important; letter-spacing: .08em !important; font-size: 10px !important; }
+.karaoke-nav { justify-content: flex-start; flex-wrap: wrap; }
+@container (min-width: 1100px) { .karaoke-nav { justify-content: center; } }

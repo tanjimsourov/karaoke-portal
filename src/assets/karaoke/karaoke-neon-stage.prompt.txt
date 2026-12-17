@@ -1,0 +1,7 @@
+Asset: karaoke-neon-stage.png
+Mode: built-in image_gen
+Purpose: Karaoke browsing page only. Existing login artwork is unchanged.
+Style direction: client-supplied karo.jpeg; no login, room-status, camera or recording UI is part of this asset.
+
+Final prompt:
+Use case: stylized-concept. Asset type: wide 16:9 website background for a karaoke music browser. Create a premium dark midnight-blue nightclub stage with softly defocused magenta neon columns along the edges, cyan and violet spotlights, light haze, and subtle glossy reflections at the bottom. Keep the center very dark and uncluttered for readable UI overlays. Atmospheric photographic lighting. No people, screens, logos, words, controls, or watermark. This is a background asset, not a screenshot or UI mockup.

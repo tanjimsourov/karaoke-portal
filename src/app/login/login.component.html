@@ -1,0 +1,66 @@
+<main class="login-page">
+  <div class="login-layout">
+    <img class="stage-art" src="assets/karaoke/karaoke-concert-hero.png" alt="" fetchpriority="high" />
+    <div class="stage-shade" aria-hidden="true"></div>
+    <section class="stage-panel" aria-labelledby="stage-title">
+      <div class="brand flex items-center gap-3">
+        <img src="assets/logo_SMC.png" alt="Smart Media Control" width="56" height="56" />
+        <div><strong>Smart Media Control</strong><span>ALTERNATIVA INTERNATIONAL</span></div>
+      </div>
+      <div class="stage-copy">
+        <span class="eyebrow"><span></span> SING · PLAY · ENJOY</span>
+        <h1 id="stage-title">Your next<br /><em>great performance.</em></h1>
+        <p>Find your favorite song. Take the spotlight.<br />Make every moment a sing-along.</p>
+      </div>
+    </section>
+
+    <section class="sign-in-panel" aria-labelledby="login-title">
+      <div class="login-card">
+        <div class="login-card-header">
+          <h2 id="login-title">
+            <span class="welcome-line">Welcome to</span>
+            <span class="karaoke-title">Karaoke</span>
+          </h2>
+          <img class="login-card-logo" src="assets/karaoke/logo_Karaoke.png" alt="Karaoke logo" width="150" height="150" />
+        </div>
+        <p class="intro" aria-live="polite">
+          @if (useSecurityCode()) {
+            Enter the security code provided by our staff.
+          } @else {
+            Scan the QR code below or sign in with a staff security code.
+          }
+        </p>
+
+        @if (useSecurityCode()) {
+          <form id="sign-in-method" [formGroup]="codeForm" (ngSubmit)="submit()" class="mt-8 flex flex-col gap-4" novalidate>
+            <div class="flex flex-col gap-2">
+              <label for="securityCode" class="sr-only">Staff security code</label>
+              <p-iconfield>
+                <p-inputicon class="pi pi-shield" />
+                <p-password inputId="securityCode" formControlName="securityCode" [feedback]="false" [toggleMask]="true" [autofocus]="true" autocomplete="off" placeholder="Security code" ariaLabel="Staff security code" styleClass="w-full" inputStyleClass="w-full" [invalid]="submitted() && codeForm.controls.securityCode.invalid" />
+              </p-iconfield>
+              @if (submitted() && codeForm.controls.securityCode.invalid) {
+                <small class="field-error" role="alert">Please enter the security code provided by staff.</small>
+              }
+            </div>
+            <button pButton type="submit" label="Sign In with Code" icon="pi pi-arrow-right" iconPos="right" class="sign-in-button w-full"></button>
+          </form>
+        } @else {
+          <div id="sign-in-method" class="qr-sign-in">
+            <a class="qr-code-link" [href]="qrSignInUrl" target="_blank" rel="noopener noreferrer" aria-label="Open Smart Media Control sign-in in a new tab">
+              <span class="qr-code-frame">
+                <img src="assets/karaoke/sign-in-qr.svg" width="246" height="246" alt="QR code for Smart Media Control sign-in" />
+              </span>
+            </a>
+          </div>
+        }
+
+        @if (sessionNotice()) { <p class="field-error" role="status">{{ sessionNotice() }}</p> }
+        <p class="preview-disclaimer">UI preview: use any non-empty demo code, such as <strong>demo</strong>. Do not enter real staff credentials.</p>
+        <div class="alternative-sign-in">
+          <button pButton type="button" [outlined]="true" [rounded]="true" [label]="useSecurityCode() ? 'Use QR Code' : 'Sign In with Code'" [icon]="useSecurityCode() ? 'pi pi-qrcode' : 'pi pi-key'" class="code-sign-in-button" aria-controls="sign-in-method" [attr.aria-label]="useSecurityCode() ? 'Switch to QR code sign-in' : 'Switch to staff security code sign-in'" (click)="switchSignInMethod()"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
